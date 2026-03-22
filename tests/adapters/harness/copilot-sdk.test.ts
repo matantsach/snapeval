@@ -16,6 +16,7 @@ vi.mock('node:fs', () => ({
   existsSync: vi.fn().mockReturnValue(true),
   mkdirSync: vi.fn(),
   copyFileSync: vi.fn(),
+  realpathSync: vi.fn((p: string) => p),
 }));
 
 import { copyFileSync } from 'node:fs';
@@ -191,5 +192,54 @@ describe('CopilotSDKHarness', () => {
 
   it('isAvailable always returns true', async () => {
     expect(await harness.isAvailable()).toBe(true);
+  });
+
+  it('uses blocking permission handler when blockedSkillPath is set', async () => {
+    const session = createMockSession();
+    const mockClient = { createSession: vi.fn().mockResolvedValue(session) };
+    mockGetClient.mockResolvedValue(mockClient);
+
+    await harness.run({
+      prompt: 'test prompt',
+      blockedSkillPath: '/path/to/skill/SKILL.md',
+      outputDir: '/tmp/out',
+    });
+
+    const sessionConfig = mockClient.createSession.mock.calls[0][0];
+    // Should NOT be approveAll
+    expect(sessionConfig.onPermissionRequest).not.toBe(mockApproveAll);
+    // Should have hooks with onPreToolUse
+    expect(sessionConfig.hooks).toBeDefined();
+    expect(typeof sessionConfig.hooks.onPreToolUse).toBe('function');
+  });
+
+  it('uses approveAll when blockedSkillPath is not set', async () => {
+    const session = createMockSession();
+    const mockClient = { createSession: vi.fn().mockResolvedValue(session) };
+    mockGetClient.mockResolvedValue(mockClient);
+
+    await harness.run({
+      prompt: 'test prompt',
+      outputDir: '/tmp/out',
+    });
+
+    const sessionConfig = mockClient.createSession.mock.calls[0][0];
+    expect(sessionConfig.onPermissionRequest).toBe(mockApproveAll);
+    expect(sessionConfig.hooks).toBeUndefined();
+  });
+
+  it('does not set skillDirectories when only blockedSkillPath is set', async () => {
+    const session = createMockSession();
+    const mockClient = { createSession: vi.fn().mockResolvedValue(session) };
+    mockGetClient.mockResolvedValue(mockClient);
+
+    await harness.run({
+      prompt: 'test prompt',
+      blockedSkillPath: '/path/to/skill/SKILL.md',
+      outputDir: '/tmp/out',
+    });
+
+    const sessionConfig = mockClient.createSession.mock.calls[0][0];
+    expect(sessionConfig.skillDirectories).toBeUndefined();
   });
 });
