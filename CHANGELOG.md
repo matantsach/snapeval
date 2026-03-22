@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.1.0](https://github.com/matantsach/snapeval/compare/snapeval-v3.0.0...snapeval-v3.1.0) (2026-03-22)
+
+
+### Features
+
+* skill blocking in baseline eval runs ([#54](https://github.com/matantsach/snapeval/issues/54)) ([955e715](https://github.com/matantsach/snapeval/commit/955e71576196c31de37b87366912b85c5d2ab2f4))
+
 ## [3.0.0](https://github.com/matantsach/snapeval/compare/snapeval-v2.2.0...snapeval-v3.0.0) (2026-03-22)
 
 
