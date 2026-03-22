@@ -33,6 +33,7 @@
   "files": [
     "dist/src/",
     "dist/bin/",
+    "dist/package.json",
     "bin/",
     "src/",
     "plugin.json",
