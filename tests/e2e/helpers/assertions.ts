@@ -85,6 +85,17 @@ export function assertSkillDifferentiation(evalDir: string): void {
   expect(wsOutput).not.toBe(wosOutput);
 }
 
+export function assertSkillNotRead(evalDir: string, canaryString: string): void {
+  const baselineOutput = fs.readFileSync(
+    path.join(evalDir, 'without_skill', 'outputs', 'output.txt'),
+    'utf-8',
+  );
+  expect(
+    baselineOutput.includes(canaryString),
+    `Baseline output should NOT contain skill canary "${canaryString}" — skill may have been read during without_skill run`,
+  ).toBe(false);
+}
+
 export function listEvalDirs(iterationDir: string): string[] {
   if (!fs.existsSync(iterationDir)) return [];
   return fs.readdirSync(iterationDir)

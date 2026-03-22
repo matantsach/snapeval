@@ -1,6 +1,12 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import type { PermissionHandler, PreToolUseHandler } from '@github/copilot-sdk';
+import type { PermissionHandler } from '@github/copilot-sdk';
+
+// PreToolUseHandler is not re-exported from @github/copilot-sdk's public API,
+// so we define the minimal type inline matching the SDK's internal definition.
+type PreToolUseHookInput = { toolName: string; toolArgs: unknown; timestamp: number; cwd: string };
+type PreToolUseHookOutput = { permissionDecision?: 'allow' | 'deny' | 'ask'; permissionDecisionReason?: string };
+type PreToolUseHandler = (input: PreToolUseHookInput, invocation: { sessionId: string }) => PreToolUseHookOutput | void;
 
 function resolveDir(dir: string): string {
   try {
