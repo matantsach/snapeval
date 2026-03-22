@@ -1,5 +1,17 @@
 # Changelog
 
+## [3.0.0](https://github.com/matantsach/snapeval/compare/snapeval-v2.2.0...snapeval-v3.0.0) (2026-03-22)
+
+
+### ⚠ BREAKING CHANGES
+
+* The review command has been removed. Use eval --feedback to generate a feedback.json template for human review.
+
+### Features
+
+* make copilot-sdk a required dependency ([#50](https://github.com/matantsach/snapeval/issues/50)) ([b87fd09](https://github.com/matantsach/snapeval/commit/b87fd09f99e918becba45921b878d70e0deb1b29))
+* pre-ship audit fixes — SDK-first, review removal, test backfill ([#52](https://github.com/matantsach/snapeval/issues/52)) ([b07eb24](https://github.com/matantsach/snapeval/commit/b07eb240833bf47c0cccc8d9c6d66436e90682af))
+
 ## [2.2.0](https://github.com/matantsach/snapeval/compare/snapeval-v2.1.2...snapeval-v2.2.0) (2026-03-22)
 
 
