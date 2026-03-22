@@ -16,6 +16,7 @@ import {
   assertGrading,
   assertNoGrading,
   assertBenchmark,
+  assertSkillDifferentiation,
   listEvalDirs,
 } from './helpers/assertions.js';
 import { evalWithAssertions } from './helpers/stories/eval-with-assertions.js';
@@ -53,6 +54,7 @@ describe.skipIf(!copilotAvailable)('CLI E2E', () => {
       assertOutput(`${evalDir}/without_skill`);
       assertGrading(`${evalDir}/with_skill`);
       assertGrading(`${evalDir}/without_skill`);
+      assertSkillDifferentiation(evalDir);
     }
 
     assertBenchmark(`${workspace}/iteration-1`);
