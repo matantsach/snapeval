@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.0.1](https://github.com/matantsach/snapeval/compare/snapeval-v4.0.0...snapeval-v4.0.1) (2026-03-22)
+
+
+### Bug Fixes
+
+* include dist/package.json in npm files whitelist ([#57](https://github.com/matantsach/snapeval/issues/57)) ([6260ea1](https://github.com/matantsach/snapeval/commit/6260ea194cdb7d0a1b3dc82ddd789d23d1a21821))
+
 ## [4.0.0](https://github.com/matantsach/snapeval/compare/snapeval-v3.1.0...snapeval-v4.0.0) (2026-03-22)
 
 
