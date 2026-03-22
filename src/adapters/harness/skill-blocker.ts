@@ -10,6 +10,27 @@ function resolveDir(dir: string): string {
   }
 }
 
+export function createSkillBlockingHook(
+  blockedDir: string,
+): PreToolUseHandler {
+  const resolved = resolveDir(blockedDir);
+  const raw = path.resolve(blockedDir) + path.sep;
+
+  return (input) => {
+    const argsStr = typeof input.toolArgs === 'string'
+      ? input.toolArgs
+      : JSON.stringify(input.toolArgs ?? '');
+
+    if (argsStr.includes(resolved) || argsStr.includes(raw)) {
+      return {
+        permissionDecision: 'deny' as const,
+        permissionDecisionReason: `Blocked: tool "${input.toolName}" references blocked skill directory`,
+      };
+    }
+    return {};
+  };
+}
+
 export function createSkillBlockingPermissionHandler(
   blockedDir: string,
 ): PermissionHandler {

@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { createSkillBlockingPermissionHandler } from '../../../src/adapters/harness/skill-blocker.js';
+import { createSkillBlockingHook } from '../../../src/adapters/harness/skill-blocker.js';
 
 // Mock realpathSync to return the input path (no symlinks in test env)
 vi.mock('node:fs', async () => {
@@ -102,6 +103,88 @@ describe('createSkillBlockingPermissionHandler', () => {
     expect(result).toEqual({
       kind: 'denied-by-rules',
       rules: [{ reason: 'skill-access-blocked' }],
+    });
+  });
+});
+
+describe('createSkillBlockingHook', () => {
+  const blockedDir = '/projects/my-skill';
+  const hook = createSkillBlockingHook(blockedDir);
+  const invocation = { sessionId: 'test' };
+
+  it('denies tool calls with absolute path in args', () => {
+    const result = hook(
+      { toolName: 'read_file', toolArgs: { path: '/projects/my-skill/SKILL.md' }, timestamp: 0, cwd: '/tmp' },
+      invocation,
+    );
+    expect(result).toEqual({
+      permissionDecision: 'deny',
+      permissionDecisionReason: expect.stringContaining('read_file'),
+    });
+  });
+
+  it('allows tool calls with unrelated paths', () => {
+    const result = hook(
+      { toolName: 'read_file', toolArgs: { path: '/tmp/output.txt' }, timestamp: 0, cwd: '/tmp' },
+      invocation,
+    );
+    expect(result).toEqual({});
+  });
+
+  it('does not false-positive on partial directory name match', () => {
+    const result = hook(
+      { toolName: 'read_file', toolArgs: { path: '/projects/my-skill-backup/SKILL.md' }, timestamp: 0, cwd: '/tmp' },
+      invocation,
+    );
+    expect(result).toEqual({});
+  });
+
+  it('handles undefined toolArgs', () => {
+    const result = hook(
+      { toolName: 'shell', toolArgs: undefined as unknown, timestamp: 0, cwd: '/tmp' },
+      invocation,
+    );
+    expect(result).toEqual({});
+  });
+
+  it('handles string toolArgs', () => {
+    const result = hook(
+      { toolName: 'shell', toolArgs: 'cat /projects/my-skill/SKILL.md' as unknown, timestamp: 0, cwd: '/tmp' },
+      invocation,
+    );
+    expect(result).toEqual({
+      permissionDecision: 'deny',
+      permissionDecisionReason: expect.stringContaining('shell'),
+    });
+  });
+
+  it('catches path in nested object args', () => {
+    const result = hook(
+      {
+        toolName: 'shell',
+        toolArgs: { command: 'cat', args: ['/projects/my-skill/SKILL.md'] },
+        timestamp: 0,
+        cwd: '/tmp',
+      },
+      invocation,
+    );
+    expect(result).toEqual({
+      permissionDecision: 'deny',
+      permissionDecisionReason: expect.stringContaining('shell'),
+    });
+  });
+
+  it('resolves symlinks in blocked dir', () => {
+    vi.mocked(fs.realpathSync).mockReturnValue('/private/tmp/my-skill');
+
+    const symlinkHook = createSkillBlockingHook('/tmp/my-skill');
+    const result = symlinkHook(
+      { toolName: 'read_file', toolArgs: { path: '/private/tmp/my-skill/SKILL.md' }, timestamp: 0, cwd: '/tmp' },
+      { sessionId: 'test' },
+    );
+    expect(result).toEqual({
+      permissionDecision: 'deny',
+      permissionDecisionReason: expect.stringContaining('read_file'),
     });
   });
 });
