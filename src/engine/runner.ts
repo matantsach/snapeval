@@ -43,6 +43,7 @@ export async function runEval(
     }),
     harness.run({
       skillPath: oldSkillPath,
+      blockedSkillPath: skillPath,
       prompt: evalCase.prompt,
       files: evalCase.files,
       outputDir: path.join(baselineDir, 'outputs'),

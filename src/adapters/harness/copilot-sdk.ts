@@ -2,12 +2,17 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import type { Harness, HarnessRunResult } from '../../types.js';
 import { getClient } from '../copilot-sdk-client.js';
+import {
+  createSkillBlockingPermissionHandler,
+  createSkillBlockingHook,
+} from './skill-blocker.js';
 
 export class CopilotSDKHarness implements Harness {
   readonly name = 'copilot-sdk';
 
   async run(options: {
     skillPath?: string;
+    blockedSkillPath?: string;
     prompt: string;
     files?: string[];
     outputDir: string;
@@ -31,6 +36,15 @@ export class CopilotSDKHarness implements Harness {
     // Native skill loading: point skillDirectories at the skill's parent
     if (options.skillPath) {
       sessionConfig.skillDirectories = [path.dirname(options.skillPath)];
+    }
+
+    // Skill blocking: replace approveAll with blocking handler + hook
+    if (options.blockedSkillPath) {
+      const blockedDir = path.dirname(options.blockedSkillPath);
+      sessionConfig.onPermissionRequest = createSkillBlockingPermissionHandler(blockedDir);
+      sessionConfig.hooks = {
+        onPreToolUse: createSkillBlockingHook(blockedDir),
+      };
     }
 
     const session = await client.createSession(sessionConfig);

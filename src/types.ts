@@ -15,7 +15,7 @@ export interface Harness {
     prompt: string;
     files?: string[];
     outputDir: string;
-  }): Promise<HarnessRunResult>;
+  } & Record<string, unknown>): Promise<HarnessRunResult>;
   isAvailable(): Promise<boolean>;
 }
 

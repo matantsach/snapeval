@@ -90,4 +90,36 @@ describe('runEval', () => {
     expect(fs.existsSync(path.join(evalDir, 'old_skill', 'timing.json'))).toBe(true);
     expect(fs.existsSync(path.join(evalDir, 'old_skill', 'outputs', 'output.txt'))).toBe(true);
   });
+
+  it('passes blockedSkillPath to baseline run', async () => {
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'runner-'));
+    const evalDir = path.join(tmpDir, 'eval-test');
+    fs.mkdirSync(path.join(evalDir, 'with_skill', 'outputs'), { recursive: true });
+    fs.mkdirSync(path.join(evalDir, 'without_skill', 'outputs'), { recursive: true });
+
+    await runEval(evalCase, '/path/to/skill', evalDir, mockHarness);
+
+    // with_skill call should NOT have blockedSkillPath
+    const withSkillArgs = vi.mocked(mockHarness.run).mock.calls[0][0];
+    expect(withSkillArgs.skillPath).toBe('/path/to/skill');
+    expect(withSkillArgs.blockedSkillPath).toBeUndefined();
+
+    // baseline call should have blockedSkillPath
+    const baselineArgs = vi.mocked(mockHarness.run).mock.calls[1][0];
+    expect(baselineArgs.skillPath).toBeUndefined();
+    expect(baselineArgs.blockedSkillPath).toBe('/path/to/skill');
+  });
+
+  it('passes blockedSkillPath alongside oldSkillPath', async () => {
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'runner-'));
+    const evalDir = path.join(tmpDir, 'eval-test');
+    fs.mkdirSync(path.join(evalDir, 'with_skill', 'outputs'), { recursive: true });
+    fs.mkdirSync(path.join(evalDir, 'old_skill', 'outputs'), { recursive: true });
+
+    await runEval(evalCase, '/path/to/skill', evalDir, mockHarness, '/path/to/old-skill');
+
+    const baselineArgs = vi.mocked(mockHarness.run).mock.calls[1][0];
+    expect(baselineArgs.skillPath).toBe('/path/to/old-skill');
+    expect(baselineArgs.blockedSkillPath).toBe('/path/to/skill');
+  });
 });
