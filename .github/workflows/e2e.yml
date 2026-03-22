@@ -61,3 +61,4 @@ jobs:
       - run: npm install -g @github/copilot
       - run: npm install @github/copilot-sdk
       - run: npx vitest run --config vitest.e2e.config.ts tests/e2e/sdk-flow.test.ts
+      - run: npx vitest run --config vitest.e2e.config.ts tests/e2e/skill-blocking.test.ts
